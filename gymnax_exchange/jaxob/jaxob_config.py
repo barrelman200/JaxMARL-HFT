@@ -69,6 +69,8 @@ class MarketMaking_EnvironmentConfig():
     unrealizedPnL_lambda: float = 0.1
     asymmetrically_dampened_lambda: float = 0.8
 
+    # Whether to cancel all orders at end of each step 
+    cancel_orders_each_step: bool = False
 
     def __post_init__(self):
         # Since the class is frozen, we need to use object.__setattr__ to modify n_actions

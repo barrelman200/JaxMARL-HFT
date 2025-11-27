@@ -8,7 +8,7 @@ import pandas as pd
 import csv
 import wandb.sdk
 
-from docs.source import conf
+#from docs.source import conf
 os.environ["XLA_PYTHON_CLIENT_MEM_FRACTION"] = "0.95"
 os.environ["XLA_PYTHON_CLIENT_PREALLOCATE"] = "true"
 # os.environ["JAX_CHECK_TRACER_LEAKS"] = "true"
@@ -959,6 +959,9 @@ def main(config):
         #"FC_DIM_SIZE": {"values": [config["FC_DIM_SIZE"], 256]},
        # "NUM_AGENTS_PER_TYPE": {"values": [config["NUM_AGENTS_PER_TYPE"], [2,2], [10,10]]},
         "SEED": {"values": [config["SEED"],34]},
+        "INV_PEN_LAMBDA_MM": {         
+            "values": [1.0]
+            },
        #"NUM_ENVS": {"values": [config["NUM_ENVS"]]},
        #"NUM_STEPS": {"values": [config["NUM_STEPS"], 32, 4]},
        
@@ -968,7 +971,7 @@ def main(config):
                                         {"inv_penalty": {"values":['quadratic']}, # "none" "linear "quadratic"
                                         "skew_multiplier": {"values":[10]},
                                         "action_space": {"values":["fixed_quants"]}, #"spread_skew",,"fixed_quants"simple
-                                        "reward_space" : {"values":["spooner","buy_sell_pnl"]}, # "spooner"buy_sell_pnl
+                                        "reward_space" : {"values":["buy_sell_pnl"]}, # "spooner"buy_sell_pnl
                                         "reference_price_portfolio_value":{"values":["best_bid_ask"]}, #best_bid_ask "mid"
                         }},
                         "Execution" : {"parameters": {"reward_lambda": {"values":[0.0]},

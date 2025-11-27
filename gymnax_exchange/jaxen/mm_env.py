@@ -218,37 +218,40 @@ class MarketMakingAgent():
         #Cancel all previous agent orders each step, send fresh
         #jax.debug.print(f"time: {state.time}   ")
 
-      
-        cnl_msg_bid = job.getCancelMsgs(
-            state.bid_raw_orders,
-            agent_params.trader_id,
-            self.cfg.num_action_messages_by_agent//2, 
-            1,  # bid
-            state.time[0],  # cancel_time
-            state.time[1],  # cancel_time_ns
-        )
-        cnl_msg_ask = job.getCancelMsgs(
-            state.ask_raw_orders,
-            agent_params.trader_id,
-            self.cfg.num_action_messages_by_agent//2,
-            -1,  # ask
-            state.time[0],  # cancel_time
-            state.time[1],  # cancel_time_ns
-        )
-        ##Does not work for directional trading space. Probably need to call some config checks to do this.
-        
-        cnl_msgs = jnp.concatenate([cnl_msg_bid, cnl_msg_ask], axis=0)
+        if self.cfg.cancel_orders_each_step:
+            cnl_msg_bid = job.getCancelMsgs(
+                state.bid_raw_orders,
+                agent_params.trader_id,
+                self.cfg.num_action_messages_by_agent//2, 
+                1,  # bid
+                state.time[0],  # cancel_time
+                state.time[1],  # cancel_time_ns
+            )
+            cnl_msg_ask = job.getCancelMsgs(
+                state.ask_raw_orders,
+                agent_params.trader_id,
+                self.cfg.num_action_messages_by_agent//2,
+                -1,  # ask
+                state.time[0],  # cancel_time
+                state.time[1],  # cancel_time_ns
+            )
+            ##Does not work for directional trading space. Probably need to call some config checks to do this.
+            
+            cnl_msgs = jnp.concatenate([cnl_msg_bid, cnl_msg_ask], axis=0)
 
         #jax.debug.print(f"Market Maker action msg: {action_msgs}")
 
         # net actions and cancellations at same price if new action is not bigger than cancellation
-        action_msgs, cnl_msgs = self._filter_messages(action_msgs, cnl_msgs)
-        
-        #=======================================#
-        #===Process all messages through book===#
-        #=======================================#
-        # Add to the top of the data messages
-        total_messages = jnp.concatenate([cnl_msgs, action_msgs, data_messages], axis=0)
+            action_msgs, cnl_msgs = self._filter_messages(action_msgs, cnl_msgs)
+            
+            #=======================================#
+            #===Process all messages through book===#
+            #=======================================#
+            # Add to the top of the data messages
+            total_messages = jnp.concatenate([cnl_msgs, action_msgs, data_messages], axis=0)
+        else:
+            #Persistent orders, just add action msgs to data msgs
+            total_messages = jnp.concatenate([action_msgs, data_messages], axis=0)
         # Save time of final message to add to state
         time = total_messages[-1, -2:]
         # To only ever consider the trades from the last step simply replace state.trades with an array of -1s of the same size. 
@@ -1804,6 +1807,7 @@ class MarketMakingAgent():
             )
         
         cnl_msgs = jnp.concatenate([cnl_msg_bid, cnl_msg_ask], axis=0)
+        
         
         (asks, bids, trades), (new_bestask, new_bestbid) = job.scan_through_entire_array_save_bidask(self.cfg,key,
             cnl_msgs, 

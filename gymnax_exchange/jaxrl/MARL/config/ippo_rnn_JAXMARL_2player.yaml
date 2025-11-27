@@ -31,7 +31,7 @@
 
 # WandB Params
 "ENTITY": "oxford-lob"
-"PROJECT": "test2"
+"PROJECT": "persistent-orders-MM-tests"
 "WANDB_MODE" : "online"
 
 # High-Level Params
